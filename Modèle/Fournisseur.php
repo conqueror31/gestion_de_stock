@@ -1,5 +1,5 @@
 <?php
-class vendeur extends User{
+class Fournisseur extends User{
  private $supplierId ;
 
 //construct
