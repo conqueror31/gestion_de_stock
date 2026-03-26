@@ -1,6 +1,6 @@
 <?php
 require "user.php";
-class vendeur extends User{
+class Vendeur extends User{
 private $caisse ;
 //construct
 public function __construct($id,$nom,$prenom,$password,$role,$createdAt,$caisse){
