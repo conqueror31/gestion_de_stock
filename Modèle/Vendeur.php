@@ -1,5 +1,5 @@
 <?php
-require "Administrateur.php";
+require_once "user.php";           
 class Vendeur extends User{
 private $caisse ;
 //construct

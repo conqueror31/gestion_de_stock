@@ -1,5 +1,5 @@
 <?php
-require "Vendeur.php";
+require_once "user.php";
 class Fournisseur extends User{
  private $supplierId ;
 

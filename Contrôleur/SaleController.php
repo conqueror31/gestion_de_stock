@@ -6,7 +6,7 @@ session_start();
 
 header('Content-Type: application/json');
 require_once '../Modèle/Database.php';
-require_once '../Modèle/SaleManager.php';
+require_once '../Modèle/SalesManager.php';
 
 // 2. SÉCURITÉ : Vérifier que l'utilisateur est bien connecté
 if (!isset($_SESSION['user_id'])) {
@@ -27,7 +27,7 @@ if (!empty($panier) && is_array($panier)) {
     $database = new Database();
     $db = $database->getConnection();
 
-    $saleManager = new SaleManager($db);
+    $saleManager = new SalesManager($db);
     $resultat = $saleManager->validerVenteTransaction($vendeurId, $panier);
 
     if ($resultat['success']) {

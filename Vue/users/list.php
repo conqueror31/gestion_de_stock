@@ -1,8 +1,7 @@
 <?php
+require "../../Modèle/Administrateur.php";
+require "../../Modèle/Database.php";
 
-
-require "../../Modèle/Fournisseur.php";
-include "../../Modèle/Database.php";
 $database = new Database();
 $pdo = $database->getConnection();
 $admin=new Administrateur(0,"","","","admin","","",[]);
