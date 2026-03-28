@@ -4,17 +4,19 @@ private  $id;
 private $nom ;       
 private $prenom  ;     
 private $password; 
+private $email;
 private $role        ;
 private $createdAt  ;
 
 //construct
-public function __construct($id,$nom,$prenom,$password,$role,$createdAt){
+public function __construct($id,$nom,$prenom,$password,$role,$createdAt,$email){
     $this->id=$id;
     $this->nom=$nom;
     $this->prenom=$prenom;
     $this->password=$password;
     $this->role=$role;
     $this->createdAt=$createdAt;
+    $this->email=$email;
 }
 //getters
 public function getId(){
@@ -35,6 +37,9 @@ public function getRole(){
 public function getCreatedAt(){
     return $this->createdAt;   
 }
+public function getEmail(){
+    return $this->email;   
+}
 //setters
 public function setId($id){
     $this->id=$id;   }
@@ -48,11 +53,13 @@ public function setRole($role){
     $this->role=$role;   }
 public function setCreatedAt($createdAt){
     $this->createdAt=$createdAt;   }
+public function setEmail($email){
+    $this->email=$email;   }
 //to string
 public function __toString(){
     return "id: ".$this->id." nom: ".$this->nom.
     " prenom: ".$this->prenom." password: ".$this->password.
-    " role: ".$this->role." createdAt: ".$this->createdAt;}
+    " role: ".$this->role." createdAt: ".$this->createdAt." email: ".$this->email;}
 
 }
 ?>

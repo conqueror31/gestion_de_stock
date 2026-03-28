@@ -1,10 +1,11 @@
 <?php
+require "Vendeur.php";
 class Fournisseur extends User{
  private $supplierId ;
 
 //construct
-public function __construct($id,$nom,$prenom,$password,$role,$createdAt,$supplierId){
-    parent::__construct($id,$nom,$prenom,$password,$role,$createdAt);
+public function __construct($id,$nom,$prenom,$password,$role,$createdAt,$supplierId,$email){
+    parent::__construct($id,$nom,$prenom,$password,$role,$createdAt,$email);
     $this->supplierId=$supplierId;} 
 //getters
 public function getSupplierId(){

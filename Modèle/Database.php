@@ -2,7 +2,7 @@
 class Database {
     // Paramètres de connexion
     private $host = "localhost";
-    private $db_name = "projet_db";
+    private $db_name = "gestion_de_stock";
     private $username = "root"; // Par défaut sur XAMPP/WAMP
     private $password = "";     // Par défaut vide sur XAMPP/WAMP
     public $conn;

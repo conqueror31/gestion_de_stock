@@ -1,10 +1,10 @@
 <?php
-require "user.php";
+require "Administrateur.php";
 class Vendeur extends User{
 private $caisse ;
 //construct
-public function __construct($id,$nom,$prenom,$password,$role,$createdAt,$caisse){
-    parent::__construct($id,$nom,$prenom,$password,$role,$createdAt);
+public function __construct($id,$nom,$prenom,$password,$role,$createdAt,$caisse,$email){
+    parent::__construct($id,$nom,$prenom,$password,$role,$createdAt,$email);
     $this->caisse=$caisse;}
 //getters
 public function getCaisse(){
