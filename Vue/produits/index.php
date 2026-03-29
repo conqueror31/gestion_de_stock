@@ -4,13 +4,11 @@
     <meta charset="UTF-8">
     <title>Gestion des Stocks - Catalogue</title>
     <style>
-        /* Styles basiques pour un affichage propre */
         body { font-family: Arial, sans-serif; margin: 20px; }
         table { width: 100%; border-collapse: collapse; margin-top: 20px; }
         th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
         th { background-color: #f4f4f4; }
         
-        /* LA CLASSE MAGIQUE POUR LE SEUIL D'ALERTE */
         .alerte-stock { 
             background-color: #ffe6e6; 
             color: #cc0000; 
@@ -24,7 +22,7 @@
 </head>
 <body>
 
-    <h2>📦 Catalogue des Produits & État des Stocks</h2>
+    <h2>Catalogue des Produits & État des Stocks</h2>
 
     <a href="index.php?action=ajouter" class="btn-ajouter">+ Ajouter un nouveau produit</a>
 
