@@ -40,23 +40,50 @@ class ProduitController {
             $seuilAlerte = $_POST['seuilAlerte'];
             
             // On instancie un nouvel objet Produit 
-            // (L'ID et la date de création sont à 'null' car MySQL va les générer tout seul)
             $nouveauProduit = new Produit(null, $nom, $description, $prixAchat, $prixVente, $categoryId, $supplierId, $quantite, $seuilAlerte, null);
             
             // On demande au Manager de l'enregistrer dans la base
             if ($this->produitManager->ajouterProduit($nouveauProduit)) {
-                // Si ça a marché, on redirige l'utilisateur vers le catalogue
                 header("Location: index.php?action=produits"); 
                 exit;
             }
         }
         
-        // Si on n'a pas soumis le formulaire (on arrive juste sur la page), on affiche le formulaire HTML vide
         require 'Vue/produits/form.php';
     }
 
     // ==========================================
-    // 3. Supprimer un produit
+    // 3. Modifier un produit
+    // ==========================================
+    public function modifier($id) {
+        $produit = $this->produitManager->trouverProduitParId($id);
+        if (!$produit) {
+            header('Location: index.php?action=produits');
+            exit;
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $nom = $_POST['nom'];
+            $description = $_POST['description'];
+            $prixAchat = $_POST['prixAchat'];
+            $prixVente = $_POST['prixVente'];
+            $categoryId = $_POST['categoryId'];
+            $supplierId = $_POST['supplierId'];
+            $quantite = $_POST['quantite'];
+            $seuilAlerte = $_POST['seuilAlerte'];
+
+            $produitModifie = new Produit($id, $nom, $description, $prixAchat, $prixVente, $categoryId, $supplierId, $quantite, $seuilAlerte, $produit['createdAt'] ?? null);
+            if ($this->produitManager->modifierProduit($produitModifie)) {
+                header('Location: index.php?action=produits');
+                exit;
+            }
+        }
+
+        require 'Vue/produits/form.php';
+    }
+
+    // ==========================================
+    // 4. Supprimer un produit
     // ==========================================
     public function supprimer($id) {
         // On demande au Manager de supprimer le produit avec cet ID

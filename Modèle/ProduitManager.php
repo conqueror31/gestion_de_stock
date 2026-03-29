@@ -1,5 +1,5 @@
 <?php
-require_once 'Produit.php'; 
+require_once __DIR__ . '/Produit.php';
 
 class ProduitManager {
     private $db;
@@ -13,7 +13,7 @@ class ProduitManager {
     // 1. CREATE : Ajouter un produit
     // ==========================================
     public function ajouterProduit(Produit $produit) {
-        $query = "INSERT INTO produits (nom, description, prixAchat, prixVente, categoryId, supplierId, quantite, seuilAlerte) 
+        $query = "INSERT INTO products (nom, description, prixAchat, prixVente, categoryId, supplierId, quantite, seuilAlerte) 
                   VALUES (:nom, :description, :prixAchat, :prixVente, :categoryId, :supplierId, :quantite, :seuilAlerte)";
         
         $stmt = $this->db->prepare($query);
@@ -35,7 +35,9 @@ class ProduitManager {
     // 2. READ : Lire tous les produits (Catalogue)
     // ==========================================
     public function listerTousLesProduits() {
-        $query = "SELECT * FROM produits";
+        $query = "SELECT p.*, COALESCE(s.quantite, 0) AS quantite, COALESCE(s.seuilAlerte, 0) AS seuilAlerte
+                  FROM products p
+                  LEFT JOIN stocks s ON s.productId = p.id";
         $stmt = $this->db->prepare($query);
         $stmt->execute();
         
@@ -46,7 +48,10 @@ class ProduitManager {
     // 3. READ : Lire un seul produit (pour la modification)
     // ==========================================
     public function trouverProduitParId($id) {
-        $query = "SELECT * FROM produits WHERE id = :id";
+        $query = "SELECT p.*, COALESCE(s.quantite, 0) AS quantite, COALESCE(s.seuilAlerte, 0) AS seuilAlerte
+                  FROM products p
+                  LEFT JOIN stocks s ON s.productId = p.id
+                  WHERE p.id = :id";
         $stmt = $this->db->prepare($query);
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
@@ -58,7 +63,7 @@ class ProduitManager {
     // 4. UPDATE : Modifier un produit existant
     // ==========================================
     public function modifierProduit(Produit $produit) {
-        $query = "UPDATE produits 
+        $query = "UPDATE products 
                   SET nom = :nom, description = :description, prixAchat = :prixAchat, 
                       prixVente = :prixVente, categoryId = :categoryId, supplierId = :supplierId, 
                       quantite = :quantite, seuilAlerte = :seuilAlerte
@@ -83,7 +88,7 @@ class ProduitManager {
     // 5. DELETE : Supprimer un produit
     // ==========================================
     public function supprimerProduit($id) {
-        $query = "DELETE FROM produits WHERE id = :id";
+        $query = "DELETE FROM products WHERE id = :id";
         $stmt = $this->db->prepare($query);
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         

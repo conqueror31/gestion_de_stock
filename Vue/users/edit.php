@@ -1,13 +1,17 @@
 <?php
-if(isset($_GET['id'])){
-session_start () ;
-if (! isset ( $_SESSION ["user"]) ) {
- header ("Location : login .php ") ;
- exit ;
- }
- else{
-    if($_SESSION["user"]["role"]=="admin"){
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
+if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'admin') {
+    header('Location: /gestion_de_stock/Vue/auth/warning.html');
+    exit;
+}
+
+if (!isset($_GET['id'])) {
+    header('Location: ../auth/warning.html');
+    exit;
+}
 
 require_once "../../Modèle/Database.php";
 require_once "../../Modèle/Administrateur.php";
@@ -17,9 +21,7 @@ require_once "../../Modèle/Fournisseur.php";
 $database = new Database();
 $pdo = $database->getConnection();
 
-if (!isset($_GET['id'])) {
-    die("ID manquant");
-}
+$id = $_GET['id'];
 
 $id = $_GET['id'];
 
@@ -132,15 +134,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         echo "Erreur lors de la mise à jour.";
     }
 }
- }
-    else{
-         header("Location: ../auth/warning.html");
- }
- }}
- else{
-header("Location: ../auth/warning.html");
- }
- 
 ?>
 
 <!DOCTYPE html>

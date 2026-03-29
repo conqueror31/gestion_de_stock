@@ -1,25 +1,20 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
-session_start () ;
-if (! isset ( $_SESSION ["user"]) ) {
- header ("Location : login .php ") ;
- exit ;
- }
- else{
+if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'admin') {
+    header('Location: /gestion_de_stock/Vue/auth/warning.html');
+    exit;
+}
 
- if($_SESSION["user"]["role"]=="admin"){
 require "../../Modèle/Administrateur.php";
 require "../../Modèle/Database.php";
 
 $database = new Database();
 $pdo = $database->getConnection();
-$admin=new Administrateur(0,"","","","admin","","",[]);
+$admin = new Administrateur(0, "", "", "", "admin", "", "", []);
 $users = $admin->getAll($pdo);
- }
- else{
-    header("Location: ../auth/warning.html");
- }
- }
 ?>
 <!DOCTYPE html>
 <html lang="fr">

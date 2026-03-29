@@ -4,12 +4,13 @@ ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 if (!isset($_SESSION['user'])) {
-    header('Location: /gestion_de_stock/Controleur/AuthController.php');
+    header('Location: /gestion_de_stock/Vue/auth/login.php');
     exit;
 }
 
 if ($_SESSION['user']['role'] !== 'admin') {
     header("Location: ../auth/warning.html");
+    exit;
 }
 ?>
 <!DOCTYPE html>

@@ -42,21 +42,28 @@ class AuthController {
             $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if ($user && password_verify($password, $user['passwordHash'])) {
+                $rawRole = strtolower(trim($user['role']));
+                $role = match($rawRole) {
+                    'admin' => 'admin',
+                    'seller', 'vendeur' => 'seller',
+                    'supplier', 'fournisseur' => 'supplier',
+                    default => 'guest'
+                };
+
+                // Reset any stale session values before login
+                $_SESSION = [];
+                session_regenerate_id(true);
+
                 $_SESSION['user'] = [
                     'id'     => $user['id'],
                     'nom'    => $user['nom'],
                     'prenom' => $user['prenom'],
                     'email'  => $user['email'],
-                    'role'   => $user['role'],
+                    'role'   => $role,
                 ];
 
-                // Redirection selon le rôle
-                match($user['role']) {
-                    'admin'    => header('Location: /gestion_de_stock/Vue/dashboard/admin.php'),
-                    'seller'   => header('Location: /gestion_de_stock/Vue/dashboard/vendeur.php'),
-                    'supplier' => header('Location: /gestion_de_stock/Vue/dashboard/fournisseur.php'),
-                    default    => header('Location: /gestion_de_stock/Vue/auth/login.php')
-                };
+                // Redirection vers le routeur global
+                header('Location: /gestion_de_stock/index.php');
                 exit;
             } else {
                 $error = 'Email ou mot de passe incorrect.';

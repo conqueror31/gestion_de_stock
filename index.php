@@ -1,69 +1,71 @@
 <?php
-// --- 1. INCLUSIONS DES CONTRÔLEURS ---
-// (Vos collègues décommenteront leurs lignes quand ils seront prêts)
-// require_once 'Contrôleur/AuthController.php';
-// require_once 'Contrôleur/UserController.php';
-// require_once 'Contrôleur/SaleController.php';
+session_start();
 
-// Votre contrôleur :
-require_once 'Contrôleur/ProduitController.php';
-
-// --- 2. CONNEXION À LA BASE DE DONNÉES (PDO) ---
-// Remplacer 'gestion_de_stock' par le vrai nom de votre base si différent
-try {
-    $db = new PDO("mysql:host=localhost;dbname=gestion_de_stock;charset=utf8", "root", "");
-    $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-} catch (PDOException $e) {
-    die("Erreur de connexion à la base de données : " . $e->getMessage());
+if (!isset($_SESSION['user'])) {
+    header('Location: /gestion_de_stock/Vue/auth/login.php');
+    exit;
 }
 
-// --- 3. INITIALISATION DES CONTRÔLEURS ---
-$produitController = new ProduitController($db);
+$role = strtolower(trim($_SESSION['user']['role'] ?? ''));
 
-// --- 4. LE ROUTEUR (Aiguilleur des pages) ---
-// On récupère l'action dans l'URL (ex: index.php?action=ajouter)
-// Si aucune action n'est demandée, on affiche le catalogue par défaut
-$action = isset($_GET['action']) ? $_GET['action'] : 'produits';
+if (isset($_GET['action'])) {
+    require_once 'Contrôleur/ProduitController.php';
 
-switch ($action) {
-    
-    // ==========================================
-    // VOS ROUTES (GESTION DES STOCKS)
-    // ==========================================
-    case 'produits':
-        $produitController->index();
-        break;
+    try {
+        $db = new PDO("mysql:host=localhost;dbname=gestion_de_stock;charset=utf8", "root", "");
+        $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    } catch (PDOException $e) {
+        die("Erreur de connexion à la base de données : " . $e->getMessage());
+    }
 
-    case 'ajouter':
-        $produitController->ajouter();
-        break;
+    $produitController = new ProduitController($db);
+    $action = $_GET['action'];
 
-    case 'supprimer':
-        if (isset($_GET['id'])) {
-            $produitController->supprimer($_GET['id']);
-        } else {
-            header("Location: index.php?action=produits");
-        }
-        break;
-
-    // ==========================================
-    // ROUTES DE L'ÉQUIPE (À remplir par eux plus tard)
-    // ==========================================
-    /*
-    case 'login':
-        // $authController->login();
-        break;
-    case 'caisse':
-        // $saleController->afficherCaisse();
-        break;
-    */
-
-    // ==========================================
-    // PAGE PAR DÉFAUT SI L'URL EST MAUVAISE
-    // ==========================================
-    default:
-        echo "<h1>Erreur 404 : La page demandée n'existe pas.</h1>";
-        echo "<a href='index.php?action=produits'>Retourner au catalogue</a>";
-        break;
+    switch ($action) {
+        case 'produits':
+            $produitController->index();
+            break;
+        case 'ajouter':
+            $produitController->ajouter();
+            break;
+        case 'modifier':
+            if (isset($_GET['id'])) {
+                $produitController->modifier($_GET['id']);
+            } else {
+                header("Location: index.php?action=produits");
+            }
+            break;
+        case 'supprimer':
+            if (isset($_GET['id'])) {
+                $produitController->supprimer($_GET['id']);
+            } else {
+                header("Location: index.php?action=produits");
+            }
+            break;
+        default:
+            echo "<h1>Erreur 404 : La page demandée n'existe pas.</h1>";
+            echo "<a href='index.php?action=produits'>Retourner au catalogue</a>";
+            break;
+    }
+    exit;
 }
+
+if ($role === 'admin') {
+    header('Location: /gestion_de_stock/Vue/dashboard/admin.php');
+    exit;
+}
+
+if (in_array($role, ['seller', 'vendeur'], true)) {
+    header('Location: /gestion_de_stock/Vue/caisse.php');
+    exit;
+}
+
+if (in_array($role, ['supplier', 'fournisseur'], true)) {
+    header('Location: /gestion_de_stock/index.php?action=produits');
+    exit;
+}
+
+header('Location: /gestion_de_stock/Vue/auth/login.php');
+exit;
 ?>
+

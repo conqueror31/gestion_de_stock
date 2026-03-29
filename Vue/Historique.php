@@ -5,6 +5,17 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+
+if (!isset($_SESSION['user']) || !in_array($_SESSION['user']['role'], ['seller', 'supplier'], true)) {
+    header('Location: /gestion_de_stock/Vue/auth/warning.html');
+    exit;
+}
+
+// Si la vue est appelée directement sans passer par le contrôleur,
+// on évite l'erreur en initialisant un historique vide.
+if (!isset($historique) || !is_array($historique)) {
+    $historique = [];
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr">

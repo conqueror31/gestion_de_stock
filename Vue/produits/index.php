@@ -1,3 +1,17 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+$role = strtolower(trim($_SESSION['user']['role'] ?? ''));
+if (!isset($_SESSION['user']) || !in_array($role, ['supplier', 'fournisseur'], true)) {
+    header('Location: /gestion_de_stock/Vue/auth/warning.html');
+    exit;
+}
+
+$isSupplier = in_array($role, ['supplier', 'fournisseur'], true);
+$loggedUserName = htmlspecialchars(trim(($_SESSION['user']['prenom'] ?? '') . ' ' . ($_SESSION['user']['nom'] ?? '')), ENT_QUOTES);
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -22,11 +36,19 @@
 </head>
 <body>
 
-    <h2>Catalogue des Produits & État des Stocks</h2>
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1rem;">
+        <div>
+            <h2 style="margin:0;">Catalogue des Produits & État des Stocks</h2>
+            <p style="margin:4px 0 0; font-size:0.95rem;">Connecté en tant que : <strong><?= $loggedUserName ?></strong></p>
+        </div>
+        <a href="/gestion_de_stock/Contrôleur/AuthController.php?action=logout" style="display:inline-block; padding:10px 15px; background:#dc3545; color:#fff; text-decoration:none; border-radius:5px;">Déconnexion</a>
+    </div>
 
-    <a href="index.php?action=ajouter" class="btn-ajouter">+ Ajouter un nouveau produit</a>
+    <?php if ($isSupplier): ?>
+        <a href="/gestion_de_stock/index.php?action=ajouter" class="btn-ajouter">+ Ajouter un nouveau produit</a>
+    <?php endif; ?>
 
-    <form method="GET" action="index.php" style="margin-bottom: 20px;">
+    <form method="GET" action="/gestion_de_stock/index.php" style="margin-bottom: 20px;">
         <input type="hidden" name="action" value="produits">
         <input type="text" name="search" placeholder="Rechercher par nom..." style="padding: 5px;">
         <button type="submit" style="padding: 6px;">Filtrer</button>
@@ -49,8 +71,11 @@
                 <?php foreach ($produits as $p): ?>
                     
                     <?php 
+                    $quantite = isset($p['quantite']) ? $p['quantite'] : 0;
+                    $seuilAlerte = isset($p['seuilAlerte']) ? $p['seuilAlerte'] : 0;
+
                     $classeAlerte = '';
-                    if ($p['quantite'] <= $p['seuilAlerte']) {
+                    if ($quantite <= $seuilAlerte) {
                         $classeAlerte = 'class="alerte-stock"';
                     }
                     ?>
@@ -59,11 +84,15 @@
                         <td><?= htmlspecialchars($p['id']) ?></td>
                         <td><strong><?= htmlspecialchars($p['nom']) ?></strong></td>
                         <td><?= htmlspecialchars($p['prixVente']) ?> MAD</td>
-                        <td><?= htmlspecialchars($p['quantite']) ?></td>
-                        <td><?= htmlspecialchars($p['seuilAlerte']) ?></td>
+                        <td><?= htmlspecialchars($quantite) ?></td>
+                        <td><?= htmlspecialchars($seuilAlerte) ?></td>
                         <td class="actions">
-                            <a href="index.php?action=modifier&id=<?= $p['id'] ?>">Modifier</a>
-                            <a href="index.php?action=supprimer&id=<?= $p['id'] ?>" class="supprimer" onclick="return confirm('Supprimer ce produit définitivement ?');">Supprimer</a>
+                            <?php if ($isSupplier): ?>
+                                <a href="/gestion_de_stock/index.php?action=modifier&id=<?= $p['id'] ?>">Modifier</a>
+                                <a href="/gestion_de_stock/index.php?action=supprimer&id=<?= $p['id'] ?>" class="supprimer" onclick="return confirm('Supprimer ce produit définitivement ?');">Supprimer</a>
+                            <?php else: ?>
+                                <span>Accès en lecture seule</span>
+                            <?php endif; ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>
