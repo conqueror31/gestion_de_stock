@@ -2,7 +2,9 @@
 // Vue/historique.php
 // Variable injectée par SaleController : $historique (array)
 /** @var array $historique */
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -44,10 +46,10 @@ session_start();
         <?= htmlspecialchars($_SESSION['user']['prenom'] . ' ' . $_SESSION['user']['nom']) ?>
     </span>
     <div class="ms-auto d-flex gap-2">
-        <a href="?action=caisse" class="btn btn-sm btn-outline-light">
+        <a href="caisse.php" class="btn btn-sm btn-outline-light">
             <i class="bi bi-cart3"></i> Caisse
         </a>
-        <a href="../Controleur/AuthController.php?action=logout" class="btn btn-sm btn-outline-danger">
+        <a href="../Contrôleur/AuthController.php?action=logout" class="btn btn-sm btn-outline-danger">
             <i class="bi bi-box-arrow-right"></i> Déconnexion
         </a>
     </div>
@@ -168,7 +170,7 @@ session_start();
         if (loadedDetails[saleId]) return;
         loadedDetails[saleId] = true;
 
-        fetch('?action=detailVente&saleId=' + saleId)
+        fetch('../Contrôleur/SaleController.php?action=detailVente&saleId=' + saleId)
             .then(function(r) { return r.json(); })
             .then(function(items) {
                 if (!items.length) {

@@ -4,42 +4,82 @@
 // 1. Démarrer la session en TOUT PREMIER (avant tout affichage)
 session_start();
 
-header('Content-Type: application/json');
-require_once '../Modèle/Database.php';
-require_once '../Modèle/SalesManager.php';
+require_once __DIR__ . '/../Modèle/Database.php';
+require_once __DIR__ . '/../Modèle/SalesManager.php';
 
-// 2. SÉCURITÉ : Vérifier que l'utilisateur est bien connecté
-if (!isset($_SESSION['user_id'])) {
-    // Code 401 = Non autorisé
+$action = $_GET['action'] ?? $_POST['action'] ?? '';
+
+if (!isset($_SESSION['user']) || !isset($_SESSION['user']['id'])) {
     http_response_code(401);
-    echo json_encode(["status" => "error", "message" => "Action refusée : Vous devez être connecté pour valider une vente."]);
-    exit(); // On arrête le script ici
+    if ($action === 'historique') {
+        header('Location: ../Vue/auth/login.php');
+    } else {
+        header('Content-Type: application/json');
+        echo json_encode(["status" => "error", "message" => "Action refusée : Vous devez être connecté pour valider une vente."]);
+    }
+    exit();
 }
 
-$donneesBrutes = file_get_contents("php://input");
-$panier = json_decode($donneesBrutes, true);
+$database = new Database();
+$db = $database->getConnection();
+$saleManager = new SalesManager($db);
+$vendeurId = $_SESSION['user']['id'];
 
-if (!empty($panier) && is_array($panier)) {
+switch ($action) {
+    case 'historique':
+        header('Content-Type: text/html; charset=UTF-8');
+        $historique = $saleManager->getHistorique($vendeurId);
+        require __DIR__ . '/../Vue/Historique.php';
+        exit();
 
-    // 3. Récupération sécurisée de l'ID depuis le serveur
-    $vendeurId = $_SESSION['user_id'];
+    case 'detailVente':
+        header('Content-Type: application/json');
+        $saleId = isset($_GET['saleId']) ? intval($_GET['saleId']) : 0;
+        if ($saleId <= 0) {
+            http_response_code(400);
+            echo json_encode(["status" => "error", "message" => "Identifiant de vente invalide."]);
+            exit();
+        }
 
-    $database = new Database();
-    $db = $database->getConnection();
+        $details = $saleManager->getSaleDetails($saleId, $vendeurId);
+        echo json_encode($details);
+        exit();
 
-    $saleManager = new SalesManager($db);
-    $resultat = $saleManager->validerVenteTransaction($vendeurId, $panier);
+    case 'valider':
+        header('Content-Type: application/json');
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            echo json_encode(["status" => "error", "message" => "Méthode non autorisée."]);
+            exit();
+        }
 
-    if ($resultat['success']) {
-        http_response_code(200);
-        echo json_encode(["status" => "success", "message" => $resultat['message']]);
-    } else {
-        http_response_code(500);
-        echo json_encode(["status" => "error", "message" => $resultat['message']]);
-    }
+        $donneesBrutes = file_get_contents("php://input");
+        $panier = json_decode($donneesBrutes, true);
+        if (empty($panier) || !is_array($panier)) {
+            http_response_code(400);
+            echo json_encode(["status" => "error", "message" => "Le panier reçu est vide ou invalide."]);
+            exit();
+        }
 
-} else {
-    http_response_code(400);
-    echo json_encode(["status" => "error", "message" => "Le panier reçu est vide ou invalide."]);
+        $resultat = $saleManager->validerVenteTransaction($vendeurId, $panier);
+        if ($resultat['success']) {
+            http_response_code(200);
+            echo json_encode([
+                "status" => "success",
+                "message" => $resultat['message'],
+                "saleId" => $resultat['saleId'] ?? null,
+                "total"  => $resultat['total'] ?? null
+            ]);
+        } else {
+            http_response_code(500);
+            echo json_encode(["status" => "error", "message" => $resultat['message']]);
+        }
+        exit();
+
+    default:
+        header('Content-Type: application/json');
+        http_response_code(400);
+        echo json_encode(["status" => "error", "message" => "Action inconnue."]);
+        exit();
 }
 ?>

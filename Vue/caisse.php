@@ -86,10 +86,10 @@ try {
         <?= htmlspecialchars($_SESSION['user']['prenom'] . ' ' . $_SESSION['user']['nom']) ?>
     </span>
     <div class="ms-auto d-flex gap-2">
-        <a href="?action=historique" class="btn btn-sm btn-outline-light">
+        <a href="../Contrôleur/SaleController.php?action=historique" class="btn btn-sm btn-outline-light">
             <i class="bi bi-clock-history"></i> Historique
         </a>
-        <a href="../Controleur/AuthController.php?action=logout" class="btn btn-sm btn-outline-danger">
+        <a href="../Contrôleur/AuthController.php?action=logout" class="btn btn-sm btn-outline-danger">
             <i class="bi bi-box-arrow-right"></i> Déconnexion
         </a>
     </div>
@@ -222,20 +222,6 @@ try {
             panier[id] = { nom: nom, prix: prix, quantite: 1, stock: stock };
         }
 
-        fetch('?action=addToCart', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ productId: id, quantite: 1 })
-        })
-            .then(function(r) { return r.json(); })
-            .then(function(d) {
-                if (!d.success) {
-                    afficherToast(d.message, 'danger');
-                    if (panier[id]) panier[id].quantite--;
-                    renderPanier();
-                }
-            });
-
         renderPanier();
         afficherToast(nom + ' ajouté', 'success');
     }
@@ -246,30 +232,18 @@ try {
         if (nq <= 0) { supprimerItem(id); return; }
         if (nq > panier[id].stock) { afficherToast('Stock insuffisant.', 'warning'); return; }
         panier[id].quantite = nq;
-
-        fetch('?action=updateCart', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ productId: id, quantite: nq })
-        });
         renderPanier();
     }
 
     function supprimerItem(id) {
         var nom = panier[id] ? panier[id].nom : '';
         delete panier[id];
-        fetch('?action=removeFromCart', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ productId: id })
-        });
         renderPanier();
         if (nom) afficherToast(nom + ' retiré', 'secondary');
     }
 
     function viderPanier() {
         panier = {};
-        fetch('?action=clearCart', { method: 'POST' });
         renderPanier();
     }
 
@@ -326,17 +300,33 @@ try {
     }
 
     function validerVente() {
+        if (Object.keys(panier).length === 0) {
+            afficherToast('Le panier est vide.', 'warning');
+            return;
+        }
+
         var btn = document.getElementById('btnValider');
         btn.disabled  = true;
         btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Validation...';
 
-        fetch('?action=valider', { method: 'POST' })
+        var payload = Object.entries(panier).map(function(entry) {
+            var id = Number(entry[0]);
+            var item = entry[1];
+            return { id: id, prix: item.prix, quantite: item.quantite };
+        });
+
+        fetch('../Contrôleur/SaleController.php?action=valider', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
             .then(function(r) { return r.json(); })
             .then(function(data) {
-                if (data.success) {
+                var success = Boolean(data.success || data.status === 'success');
+                if (success) {
                     afficherRecu(data);
                 } else {
-                    afficherToast(data.message, 'danger');
+                    afficherToast(data.message || 'Erreur lors de la validation.', 'danger');
                     btn.disabled  = false;
                     btn.innerHTML = '<i class="bi bi-check-circle me-1"></i>Valider la vente';
                 }

@@ -17,40 +17,37 @@ class SalesManager {
                 $totalTTC += ($item['prix'] * $item['quantite']);
             }
 
-            // 3. Création de la vente (Adapté à ta table 'ventes')
-            $sqlVente = "INSERT INTO ventes (vendeur_id, total_ttc, date_vente) 
-                         VALUES (:vendeur_id, :total_ttc, NOW())";
+            // 3. Création de la vente dans la table 'sales'
+            $sqlVente = "INSERT INTO sales (sellerId, totalTTC, dateVente, status) 
+                         VALUES (:sellerId, :totalTTC, NOW(), 'validee')";
             $stmtVente = $this->pdo->prepare($sqlVente);
             $stmtVente->execute([
-                ':vendeur_id' => $sellerId,
-                ':total_ttc'  => $totalTTC
+                ':sellerId' => $sellerId,
+                ':totalTTC' => $totalTTC
             ]);
 
-            $venteId = $this->pdo->lastInsertId();
+            $saleId = $this->pdo->lastInsertId();
 
             // 4. Préparation des requêtes pour les lignes et le stock
-            // Adapté à ta table 'lignes_vente'
-            $sqlLigne = "INSERT INTO lignes_vente (vente_id, produit_id, quantite, prix_unitaire) 
-                         VALUES (:vente_id, :produit_id, :quantite, :prix)";
+            $sqlLigne = "INSERT INTO sale_items (saleId, productId, quantite, prixUnitaire) 
+                         VALUES (:saleId, :productId, :quantite, :prixUnitaire)";
             $stmtLigne = $this->pdo->prepare($sqlLigne);
 
-            // Adapté à ta colonne 'quantite_stock' dans la table 'produits'
-            $sqlStock = "UPDATE produits SET quantite_stock = quantite_stock - :qte 
-                         WHERE id = :produit_id AND quantite_stock >= :qte";
+            $sqlStock = "UPDATE stocks SET quantite = quantite - :qte 
+                         WHERE productId = :productId AND quantite >= :qte";
             $stmtStock = $this->pdo->prepare($sqlStock);
 
-            // 5. Exécution pour chaque article du panier
             foreach ($panier as $item) {
                 $stmtLigne->execute([
-                    ':vente_id'   => $venteId,
-                    ':produit_id' => $item['id'],
-                    ':quantite'   => $item['quantite'],
-                    ':prix'       => $item['prix']
+                    ':saleId'      => $saleId,
+                    ':productId'   => $item['id'],
+                    ':quantite'    => $item['quantite'],
+                    ':prixUnitaire'=> $item['prix']
                 ]);
 
                 $stmtStock->execute([
                     ':qte'        => $item['quantite'],
-                    ':produit_id' => $item['id']
+                    ':productId'  => $item['id']
                 ]);
 
                 if ($stmtStock->rowCount() === 0) {
@@ -58,15 +55,53 @@ class SalesManager {
                 }
             }
 
-            // 6. Validation définitive
             $this->pdo->commit();
-            return ["success" => true, "message" => "Transaction réussie !"];
+            return [
+                "success" => true,
+                "message" => "Transaction réussie !",
+                "saleId"  => $saleId,
+                "total"   => $totalTTC
+            ];
 
         } catch (Exception $e) {
-            // 7. Annulation en cas d'erreur
             $this->pdo->rollBack();
             return ["success" => false, "message" => $e->getMessage()];
         }
+    }
+
+    public function getHistorique($sellerId) {
+        $sql = "SELECT v.id,
+                       v.dateVente,
+                       v.totalTTC,
+                       v.status,
+                       COALESCE(SUM(l.quantite), 0) AS nbArticles
+                FROM sales v
+                LEFT JOIN sale_items l ON l.saleId = v.id
+                WHERE v.sellerId = :sellerId
+                GROUP BY v.id, v.dateVente, v.totalTTC, v.status
+                ORDER BY v.dateVente DESC";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':sellerId' => $sellerId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function getSaleDetails($saleId, $sellerId) {
+        $sql = "SELECT p.nom AS produit,
+                       l.quantite,
+                       l.prixUnitaire,
+                       (l.quantite * l.prixUnitaire) AS sousTotal
+                FROM sale_items l
+                INNER JOIN sales v ON v.id = l.saleId
+                INNER JOIN products p ON p.id = l.productId
+                WHERE l.saleId = :saleId
+                  AND v.sellerId = :sellerId";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([
+            ':saleId'   => $saleId,
+            ':sellerId' => $sellerId
+        ]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }
 ?>
