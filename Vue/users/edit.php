@@ -1,6 +1,13 @@
 <?php
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
+if(isset($_GET['id'])){
+session_start () ;
+if (! isset ( $_SESSION ["user"]) ) {
+ header ("Location : login .php ") ;
+ exit ;
+ }
+ else{
+    if($_SESSION["user"]["role"]=="admin"){
+
 
 require_once "../../Modèle/Database.php";
 require_once "../../Modèle/Administrateur.php";
@@ -68,6 +75,8 @@ if ($data['role'] === "admin") {
     );
 }
 
+    
+
 /* =========================
    🔹 Traitement POST
 ========================= */
@@ -123,6 +132,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         echo "Erreur lors de la mise à jour.";
     }
 }
+ }
+    else{
+         header("Location: ../auth/warning.html");
+ }
+ }}
+ else{
+header("Location: ../auth/warning.html");
+ }
+ 
 ?>
 
 <!DOCTYPE html>

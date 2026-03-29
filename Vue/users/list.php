@@ -1,4 +1,13 @@
 <?php
+
+session_start () ;
+if (! isset ( $_SESSION ["user"]) ) {
+ header ("Location : login .php ") ;
+ exit ;
+ }
+ else{
+
+ if($_SESSION["user"]["role"]=="admin"){
 require "../../Modèle/Administrateur.php";
 require "../../Modèle/Database.php";
 
@@ -6,6 +15,11 @@ $database = new Database();
 $pdo = $database->getConnection();
 $admin=new Administrateur(0,"","","","admin","","",[]);
 $users = $admin->getAll($pdo);
+ }
+ else{
+    header("Location: ../auth/warning.html");
+ }
+ }
 ?>
 <!DOCTYPE html>
 <html lang="fr">

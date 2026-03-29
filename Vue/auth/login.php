@@ -1,6 +1,9 @@
 <?php
 // Vue/auth/login.php
 // Variable optionnelle injectée par AuthController : $error (string)
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -64,7 +67,7 @@
             </div>
         <?php endif; ?>
 
-        <form method="POST" action="../../Controleur/AuthController.php">
+        <form method="POST" action="/gestion_de_stock/Contrôleur/AuthController.php">
             <input type="hidden" name="action" value="login">
 
             <div class="mb-3">

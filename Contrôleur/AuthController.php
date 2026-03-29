@@ -1,7 +1,7 @@
 <?php
 // Controleur/AuthController.php
 
-require_once __DIR__ . '/../Modele/Database.php';
+require_once __DIR__ . '/../Modèle/Database.php';
 
 class AuthController {
 
@@ -52,10 +52,10 @@ class AuthController {
 
                 // Redirection selon le rôle
                 match($user['role']) {
-                    'admin'    => header('Location: ../Vue/dashboard/index.php'),
-                    'seller'   => header('Location: ../Controleur/SaleController.php'),
-                    'supplier' => header('Location: ../Vue/dashboard/index.php'),
-                    default    => header('Location: ../Vue/auth/login.php')
+                    'admin'    => header('Location: /gestion_de_stock/Vue/dashboard/admin.php'),
+                    'seller'   => header('Location: /gestion_de_stock/Vue/dashboard/vendeur.php'),
+                    'supplier' => header('Location: /gestion_de_stock/Vue/dashboard/fournisseur.php'),
+                    default    => header('Location: /gestion_de_stock/Vue/auth/login.php')
                 };
                 exit;
             } else {
@@ -69,7 +69,8 @@ class AuthController {
 
     private function logout(): void {
         session_destroy();
-        header('Location: ../Controleur/AuthController.php');
+        session_unset();
+        header('Location: /gestion_de_stock/Vue/auth/login.php');
         exit;
     }
 }

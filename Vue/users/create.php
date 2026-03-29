@@ -1,4 +1,11 @@
 <?php
+session_start () ;
+if (! isset ( $_SESSION ["user"]) ) {
+ header ("Location : login .php ") ;
+ exit ;
+ }
+ else{
+    if($_SESSION["user"]["role"]=="admin"){
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_once "../../Modèle/Database.php";
     require_once "../../Modèle/Administrateur.php";
@@ -47,12 +54,15 @@ if($_POST["role"]=="admin"){
     header("Location: list.php");
     exit();
   }
-  else{
-    echo "Erreur lors de la création de l'utilisateur.";
-  }
+ 
+    }
+    }else{
+    header("Location: ../auth/warning.html");
+
+    }
+    
+    
 }
-
-
 ?>
 <body>
     <form action="create.php" method="post">
