@@ -20,16 +20,19 @@ error_reporting(E_ALL);
             display: flex;
             align-items: center;
             justify-content: center;
+
+            background: linear-gradient(#ffffff 0%, #ffebcc 100%);
+            font-family: 'Segoe UI', system-ui, sans-serif;
         }
         .login-card {
             width: 100%;
-            max-width: 420px;
+            max-width: 450px;
             border: none;
             border-radius: 16px;
-            box-shadow: 0 8px 32px rgba(0,0,0,.10);
+            box-shadow: 1px 5px 13px rgb(0, 0, 0);
         }
         .login-header {
-            background: #1e293b;
+            background: #6985b1;
             color: #fff;
             border-radius: 16px 16px 0 0;
             padding: 2rem;
@@ -39,7 +42,7 @@ error_reporting(E_ALL);
         .login-header h4 { margin: .5rem 0 0; font-weight: 700; }
         .login-body { padding: 2rem; }
         .btn-login {
-            background: #2563eb;
+            background: #3d77f5;
             border: none;
             font-weight: 700;
             padding: .65rem;
@@ -56,7 +59,7 @@ error_reporting(E_ALL);
     <div class="login-header">
         <i class="bi bi-shop"></i>
         <h4>GestionStock</h4>
-        <small class="text-secondary">Connectez-vous pour continuer</small>
+        <small style="color:white;">Connectez-vous pour continuer</small>
     </div>
 
     <div class="login-body">
@@ -67,7 +70,7 @@ error_reporting(E_ALL);
             </div>
         <?php endif; ?>
 
-        <form method="POST" action="/gestion_de_stock/Contrôleur/AuthController.php">
+        <form method="POST" action="/gestion_de_stock/Controleur/AuthController.php">
             <input type="hidden" name="action" value="login">
 
             <div class="mb-3">
