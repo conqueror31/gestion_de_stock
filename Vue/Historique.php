@@ -60,7 +60,7 @@ if (!isset($historique) || !is_array($historique)) {
         <a href="caisse.php" class="btn btn-sm btn-outline-light">
             <i class="bi bi-cart3"></i> Caisse
         </a>
-        <a href="../Contrôleur/AuthController.php?action=logout" class="btn btn-sm btn-outline-danger">
+        <a href="../Controleur/AuthController.php?action=logout" class="btn btn-sm btn-outline-danger">
             <i class="bi bi-box-arrow-right"></i> Déconnexion
         </a>
     </div>
@@ -181,7 +181,7 @@ if (!isset($historique) || !is_array($historique)) {
         if (loadedDetails[saleId]) return;
         loadedDetails[saleId] = true;
 
-        fetch('../Contrôleur/SaleController.php?action=detailVente&saleId=' + saleId)
+        fetch('../Controleur/SaleController.php?action=detailVente&saleId=' + saleId)
             .then(function(r) { return r.json(); })
             .then(function(items) {
                 if (!items.length) {

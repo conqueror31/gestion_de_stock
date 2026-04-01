@@ -92,10 +92,10 @@ try {
         <?= htmlspecialchars($_SESSION['user']['prenom'] . ' ' . $_SESSION['user']['nom']) ?>
     </span>
     <div class="ms-auto d-flex gap-2">
-        <a href="../Contrôleur/SaleController.php?action=historique" class="btn btn-sm btn-outline-light">
+        <a href="../Controleur/SaleController.php?action=historique" class="btn btn-sm btn-outline-light">
             <i class="bi bi-clock-history"></i> Historique
         </a>
-        <a href="../Contrôleur/AuthController.php?action=logout" class="btn btn-sm btn-outline-danger">
+        <a href="../Controleur/AuthController.php?action=logout" class="btn btn-sm btn-outline-danger">
             <i class="bi bi-box-arrow-right"></i> Déconnexion
         </a>
     </div>
@@ -321,7 +321,7 @@ try {
             return { id: id, prix: item.prix, quantite: item.quantite };
         });
 
-        fetch('../Contrôleur/SaleController.php?action=valider', {
+        fetch('../Controleur/SaleController.php?action=valider', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
