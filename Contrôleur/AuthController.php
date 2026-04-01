@@ -62,8 +62,16 @@ class AuthController {
                     'role'   => $role,
                 ];
 
-                // Redirection vers le routeur global
-                header('Location: /gestion_de_stock/index.php');
+                // Redirection selon le rôle de l'utilisateur
+                if ($role === 'admin') {
+                    header('Location: /gestion_de_stock/Vue/dashboard/admin.php');
+                } elseif ($role === 'seller') {
+                    header('Location: /gestion_de_stock/Vue/vendeurs/index.php');
+                } elseif ($role === 'supplier') {
+                    header('Location: /gestion_de_stock/Vue/fournisseur/index.php');
+                } else {
+                    header('Location: /gestion_de_stock/index.php');
+                }
                 exit;
             } else {
                 $error = 'Email ou mot de passe incorrect.';
