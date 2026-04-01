@@ -1,71 +1,32 @@
 <?php
 session_start();
-
 if (!isset($_SESSION['user'])) {
     header('Location: /gestion_de_stock/Vue/auth/login.php');
     exit;
 }
 
-$role = strtolower(trim($_SESSION['user']['role'] ?? ''));
+$role = $_SESSION['user']['role'];
+$action = $_GET['action'] ?? '';
 
-if (isset($_GET['action'])) {
-    require_once 'Contrôleur/ProduitController.php';
-
-    try {
-        $db = new PDO("mysql:host=localhost;dbname=gestion_de_stock;charset=utf8", "root", "");
-        $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    } catch (PDOException $e) {
-        die("Erreur de connexion à la base de données : " . $e->getMessage());
-    }
-
-    $produitController = new ProduitController($db);
-    $action = $_GET['action'];
-
-    switch ($action) {
-        case 'produits':
-            $produitController->index();
-            break;
-        case 'ajouter':
-            $produitController->ajouter();
-            break;
-        case 'modifier':
-            if (isset($_GET['id'])) {
-                $produitController->modifier($_GET['id']);
-            } else {
-                header("Location: index.php?action=produits");
-            }
-            break;
-        case 'supprimer':
-            if (isset($_GET['id'])) {
-                $produitController->supprimer($_GET['id']);
-            } else {
-                header("Location: index.php?action=produits");
-            }
-            break;
-        default:
-            echo "<h1>Erreur 404 : La page demandée n'existe pas.</h1>";
-            echo "<a href='index.php?action=produits'>Retourner au catalogue</a>";
-            break;
+// Si on veut ajouter un produit (Action demandée par le bouton vert)
+if ($action === 'ajouter' && ($role === 'supplier' || $role === 'fournisseur')) {
+    // 🌟 CORRECTION ICI : Utilisation de __DIR__ pour un chemin absolu et blindé
+    $cheminFormulaire = __DIR__ . '/Vue/fournisseur/form.php';
+    
+    if (file_exists($cheminFormulaire)) {
+        require_once $cheminFormulaire;
+    } else {
+        die("Erreur critique : Le fichier form.php est introuvable à l'emplacement : " . $cheminFormulaire);
     }
     exit;
 }
 
+// Sinon, redirection classique vers les accueils
 if ($role === 'admin') {
     header('Location: /gestion_de_stock/Vue/dashboard/admin.php');
-    exit;
+} elseif ($role === 'seller') {
+    header('Location: /gestion_de_stock/Vue/vendeurs/index.php');
+} elseif ($role === 'supplier' || $role === 'fournisseur') {
+    header('Location: /gestion_de_stock/Vue/fournisseur/index.php');
 }
-
-if (in_array($role, ['seller', 'vendeur'], true)) {
-    header('Location: /gestion_de_stock/Vue/caisse.php');
-    exit;
-}
-
-if (in_array($role, ['supplier', 'fournisseur'], true)) {
-    header('Location: /gestion_de_stock/index.php?action=produits');
-    exit;
-}
-
-header('Location: /gestion_de_stock/Vue/auth/login.php');
 exit;
-?>
-
