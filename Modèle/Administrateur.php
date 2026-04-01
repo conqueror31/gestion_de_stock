@@ -35,7 +35,7 @@ public function getAll(PDO $pdo):array{
                 email: $ligne['email'],
                 role: $ligne['role'],
                 createdAt: $ligne['createdAt'],
-                permissions: explode(",",$ligne['permissions'])
+                permissions: isset($ligne['permissions']) && $ligne['permissions'] !== '' ? explode(",", $ligne['permissions']) : []
             );
         } if($ligne['role']=="seller"){
             $users[] = new Vendeur(
@@ -211,7 +211,7 @@ public function update(PDO $pdo,$id,$role,$User):bool{
                 email: $ligne['email'],
                 role: $ligne['role'],
                 createdAt: $ligne['createdAt'],
-                permissions: explode(",",$ligne['permissions'])
+                permissions: isset($ligne['permissions']) && !empty($ligne['permissions']) ? explode(",",$ligne['permissions']) : []
             );
         } if($ligne['role']=="seller"){
             return new Vendeur(
