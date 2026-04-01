@@ -41,7 +41,7 @@ $loggedUserName = htmlspecialchars(trim(($_SESSION['user']['prenom'] ?? '') . ' 
             <h2 style="margin:0;">Catalogue des Produits & État des Stocks</h2>
             <p style="margin:4px 0 0; font-size:0.95rem;">Connecté en tant que : <strong><?= $loggedUserName ?></strong></p>
         </div>
-        <a href="/gestion_de_stock/Contrôleur/AuthController.php?action=logout" style="display:inline-block; padding:10px 15px; background:#dc3545; color:#fff; text-decoration:none; border-radius:5px;">Déconnexion</a>
+        <a href="/gestion_de_stock/Controleur/AuthController.php?action=logout" style="display:inline-block; padding:10px 15px; background:#dc3545; color:#fff; text-decoration:none; border-radius:5px;">Déconnexion</a>
     </div>
 
     <?php if ($isSupplier): ?>
