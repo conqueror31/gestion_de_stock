@@ -1,0 +1,26 @@
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:8080:80"
+    environment:
+      DB_HOST: db
+      DB_PASS: labpassword
+    volumes:
+      - .:/var/www/html/gestion_de_stock
+      - ./Contrôleur:/var/www/html/gestion_de_stock/Controleur
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_ROOT_PASSWORD: labpassword
+      MARIADB_DATABASE: gestion_de_stock
+    volumes:
+      - ./db:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
